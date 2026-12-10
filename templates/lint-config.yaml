@@ -1,0 +1,11 @@
+# Starting point for a project's .claude/lint-config.yaml.
+# COPY this into a project; don't link it. Excluded modules and overrides
+# differ per project. mxcli init only writes lint-config.yaml when none exists.
+#
+# Check rule IDs with: mxcli lint -p App.mpr --list-rules
+
+rules:
+  MXC001:
+    severity: warning
+  # CONV025:          # example: turn on a rule that is off by default
+  #   enabled: true

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(mxcli mcp capabilities -p C:\\\\Users\\\\gareth\\\\Mendix\\\\MxClaude-main\\\\MxClaude.mpr --mcp http://localhost:7782/mcp -q 2>$null)",
+      "mcp__mendix-studio-pro__lisp_run_script",
+      "PowerShell(git -C C:\\\\Users\\\\gareth\\\\Mendix\\\\MxClaude-main status --porcelain)"
+    ]
+  }
+}

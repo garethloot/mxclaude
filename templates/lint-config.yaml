@@ -5,7 +5,7 @@
 # Check rule IDs with: mxcli lint -p App.mpr --list-rules
 
 rules:
-  MXC001:
+  GBS004:
     severity: warning
   # CONV025:          # example: turn on a rule that is off by default
   #   enabled: true

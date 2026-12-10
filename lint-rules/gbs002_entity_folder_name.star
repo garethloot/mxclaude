@@ -1,0 +1,44 @@
+# Central rule from mxclaude. Linked into .claude/lint-rules/ by scripts/link.*
+# Edit it in the mxclaude repo, not in a project.
+
+RULE_ID = "GBS002"
+RULE_NAME = "EntityFolderName"
+DESCRIPTION = "A module's top-level folders, and the folders in 'Unit Tests', are named after an entity in that module (or are Flows, Pages, Resources, Unit Tests)"
+CATEGORY = "naming"
+SEVERITY = "warning"            # error, warning, info or hint
+
+# Top-level folders that are not entity folders. Override in
+# .claude/lint-config.yaml under GBS002 -> options -> reserved_folders.
+RESERVED = ["Flows", "Pages", "Resources", "Unit Tests"]
+UNIT_TESTS = "Unit Tests"
+
+def check():
+    reserved = get_list_option("reserved_folders", RESERVED)
+
+    entity_names = {}           # module name -> {entity name: True}
+    for e in entities():
+        entity_names.setdefault(e.module_name, {})[e.name] = True
+
+    violations = []
+    for f in folders():
+        if f.depth == 1:
+            if f.name in reserved:
+                continue
+            where = "a top-level folder"
+        elif f.depth == 2 and f.parent_path == UNIT_TESTS:
+            where = "a folder in '%s'" % UNIT_TESTS
+        else:
+            continue
+        if f.name in entity_names.get(f.module_name, {}):
+            continue
+        violations.append(violation(
+            message = "Folder '%s' in module %s is %s but no entity in %s is called '%s'" % (
+                f.path, f.module_name, where, f.module_name, f.name),
+            location = location(
+                module = f.module_name,
+                document_type = "folder",
+                document_name = f.path,
+            ),
+            suggestion = "Rename the folder to the entity it belongs to, or move its contents to Flows, Pages or Resources",
+        ))
+    return violations

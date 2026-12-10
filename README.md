@@ -12,7 +12,7 @@ mxclaude/
 ├── skills/         # one folder per skill, each linked as .claude/skills/<name>/
 │   └── mxc-*/SKILL.md
 ├── lint-rules/     # Starlark rules, each linked into .claude/lint-rules/
-│   └── mxc###_*.star
+│   └── gbs###_*.star
 ├── templates/      # copied (not linked) starting points, e.g. lint-config.yaml
 └── scripts/
     ├── link.ps1    # Windows
@@ -43,11 +43,11 @@ untouched.
 ## Naming, so nothing collides with mxcli
 
 * Skills: `mxc-<name>` folders.
-* Lint rules: file `mxc###_<name>.star` with `RULE_ID = "MXC###"`. mxcli
+* Lint rules: file `gbs###_<name>.star` with `RULE_ID = "GBS###"`. mxcli
   treats any file name it does not ship as your own rule and never overwrites
   it.
 * Start every central lint rule with a comment line that contains the word
-  `mxclaude` (see `lint-rules/mxc001_entity_singular.star`). On Windows the
+  `mxclaude` (see `lint-rules/gbs002_entity_folder_name.star`). On Windows the
   script uses it to recognise its own hard-linked copies.
 
 ## Usage
@@ -100,7 +100,7 @@ container (add a `mounts` entry in `.devcontainer/devcontainer.json`) and run
 ## Checking it works
 
 ```bash
-mxcli lint -p App.mpr --list-rules   # MXC### rules should show up as Starlark rules
+mxcli lint -p App.mpr --list-rules   # GBS### rules should show up as Starlark rules
 ```
 
 In Claude Code, `/skills` should list the `mxc-*` skills, and `/memory`

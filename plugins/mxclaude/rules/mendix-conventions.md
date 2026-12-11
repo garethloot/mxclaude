@@ -69,6 +69,10 @@ verb (`EmployeeOnboarding`).
 
 ### Page suffixes
 
+A page in an entity folder starts with `<Entity>_`. The suffixes below are
+recommended, not required: use one when it fits, otherwise name the page
+after what it does.
+
 | Suffix | Page |
 | --- | --- |
 | `_Overview` | List of one entity |
@@ -124,5 +128,7 @@ folder name.
 ## Security
 
 * Every new entity gets explicit access rules for each module role.
+* Every flow the UI calls (`ACT_`, `DSS_`, `DSL_`, `OEN_`, `OCH_`, `OLE_`)
+  has at least one allowed role.
 * No page or microflow is reachable by the Anonymous role unless the user
   asks for it.

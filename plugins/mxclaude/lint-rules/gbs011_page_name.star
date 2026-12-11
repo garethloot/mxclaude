@@ -3,7 +3,7 @@
 
 RULE_ID = "GBS011"
 RULE_NAME = "PageName"
-DESCRIPTION = "A page in an entity folder is named <Entity>_<Suffix> (_Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip, _Workflow); a home page is Home_<Desktop|Tablet|Phone>_<Default|UserRole>"
+DESCRIPTION = "A page in an entity folder starts with <Entity>_ (a known suffix such as _Overview, _NewEdit or _View is suggested as a hint only); a home page is Home_<Desktop|Tablet|Phone>_<Default|UserRole>"
 CATEGORY = "naming"
 SEVERITY = "warning"            # error, warning, info or hint
 
@@ -13,12 +13,11 @@ SUFFIXES = ["_Overview", "_New", "_Edit", "_NewEdit", "_View", "_Select",
 HOME = "^Home_(Desktop|Tablet|Phone)_([A-Za-z0-9]+)$"
 UNIT_TESTS = "Unit Tests"
 
-def report(p, message, suggestion):
-    return violation(
-        message = message,
-        location = location(module = p.module_name, document_type = "Page", document_name = p.name),
-        suggestion = suggestion,
-    )
+def report(p, message, suggestion, severity = None):
+    loc = location(module = p.module_name, document_type = "Page", document_name = p.name)
+    if severity:
+        return violation(message = message, location = loc, suggestion = suggestion, severity = severity)
+    return violation(message = message, location = loc, suggestion = suggestion)
 
 def check():
     suffixes = get_list_option("suffixes", SUFFIXES)
@@ -47,7 +46,7 @@ def check():
                         "Use Default, or the name of an existing user role"))
             continue
 
-        # Pages in an entity folder: <Entity>_..._<Suffix>.
+        # Pages in an entity folder: <Entity>_..., preferably ending in a known suffix.
         segments = p.folder.split("/") if p.folder else []
         known = entity_names.get(p.module_name, {})
         entity = None
@@ -56,18 +55,21 @@ def check():
         if entity == None:
             continue
 
-        problems = []
         if not p.name.startswith(entity + "_"):
-            problems.append("start with %s_" % entity)
+            violations.append(report(p,
+                "Page '%s' is in the %s folder, so its name should start with %s_" % (p.name, entity, entity),
+                "Rename to %s_<Purpose>, e.g. %s_Overview or %s_NewEdit" % (entity, entity, entity)))
+            continue
+
+        # The suffix is a recommendation, reported as a hint only.
         has_suffix = False
         for s in suffixes:
             if p.name.endswith(s):
                 has_suffix = True
                 break
         if not has_suffix:
-            problems.append("end with one of %s" % ", ".join(suffixes))
-        if problems:
             violations.append(report(p,
-                "Page '%s' is in the %s folder, so its name should %s" % (p.name, entity, " and ".join(problems)),
-                "Rename to %s_<Suffix>, e.g. %s_Overview or %s_NewEdit" % (entity, entity, entity)))
+                "Page '%s' does not end with a known suffix (%s)" % (p.name, ", ".join(suffixes)),
+                "Use a known suffix if one fits; otherwise this hint can be ignored",
+                severity = "hint"))
     return violations

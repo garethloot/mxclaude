@@ -8,7 +8,7 @@ description: Commit the uncommitted changes in a Mendix project with a clear, hu
 ## 1. Write the message
 
 Follow steps 1 to 3 of the `mxc-commit-message` skill
-(`.claude/skills/mxc-commit-message/SKILL.md`): collect the changes, work out
+(`../mxc-commit-message/SKILL.md` in this plugin): collect the changes, work out
 what changed for the app, and write the message. Skip its clipboard step.
 
 ## 2. Check what would be committed

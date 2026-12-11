@@ -15,4 +15,5 @@ description: Run mxcli lint on a Mendix project, triage the findings and fix the
    changing its severity in `.claude/lint-config.yaml`. For a large backlog,
    suggest `mxcli lint --update-baseline` so only new findings are reported.
 5. If a central `GBS###` rule looks wrong, say so: it is fixed in the central
-   mxclaude repo (`lint-rules/`), not in the project.
+   mxclaude repo (`plugins/mxclaude/lint-rules/`), not in the project:
+   the plugin overwrites the copies in `.claude/lint-rules/` at session start.

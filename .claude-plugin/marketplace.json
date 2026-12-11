@@ -1,0 +1,19 @@
+{
+  "name": "mxclaude",
+  "owner": {
+    "name": "Gareth Loot"
+  },
+  "metadata": {
+    "description": "Claude Code skills, rules and mxcli lint rules for Mendix projects"
+  },
+  "plugins": [
+    {
+      "name": "mxclaude",
+      "source": "./plugins/mxclaude",
+      "description": "Mendix skills (commit, commit message, lint fix, MDL change), always-on Mendix conventions and the GBS### mxcli lint rules",
+      "version": "1.0.0",
+      "category": "development",
+      "keywords": ["mendix", "mxcli", "mdl", "lint"]
+    }
+  ]
+}

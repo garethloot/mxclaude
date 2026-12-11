@@ -1,4 +1,4 @@
-# Central rule from mxclaude. Linked into .claude/lint-rules/ by scripts/link.*
+# Central rule from mxclaude. Copied into .claude/lint-rules/ by the mxclaude plugin.
 # Edit it in the mxclaude repo, not in a project.
 
 RULE_ID = "GBS005"

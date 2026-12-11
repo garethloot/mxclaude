@@ -1,44 +1,80 @@
 # mxclaude
 
-Central Claude Code skills, rules and Starlark lint rules for Mendix projects
-built with [mxcli](https://www.mxcli.org/). Edit them here once; every linked
-project picks up the change.
+A Claude Code plugin marketplace with skills, rules and Starlark lint rules
+for Mendix projects built with [mxcli](https://www.mxcli.org/). Edit them here
+once; every project that has the plugin installed picks up the change.
 
 ## Layout
 
 ```
 mxclaude/
-├── rules/          # always-on guidance, linked as .claude/rules/mxclaude/
-├── skills/         # one folder per skill, each linked as .claude/skills/<name>/
-│   └── mxc-*/SKILL.md
-├── lint-rules/     # Starlark rules, each linked into .claude/lint-rules/
-│   └── gbs###_*.star
-├── templates/      # copied (not linked) starting points, e.g. lint-config.yaml
-└── scripts/
-    ├── link.ps1    # Windows
-    └── link.sh     # macOS / Linux / devcontainer
+├── .claude-plugin/marketplace.json   # the marketplace (one plugin: mxclaude)
+└── plugins/mxclaude/
+    ├── .claude-plugin/plugin.json
+    ├── skills/         # mxc-* skills, loaded by Claude Code as plugin skills
+    ├── rules/          # always-on guidance, injected at session start
+    ├── lint-rules/     # gbs###_*.star, copied into .claude/lint-rules/
+    ├── templates/      # starting points to copy by hand, e.g. lint-config.yaml
+    └── hooks/
+        ├── hooks.json
+        └── session-start.sh
 ```
 
-## Why it links pieces, not whole folders
+## Install
 
-`mxcli init --sync-skills` runs at every Claude session start and rewrites the
-files mxcli ships: its skills in `.claude/skills/` and `.ai-context/skills/`,
-its bundled rules in `.claude/lint-rules/`, and the part of `CLAUDE.md` /
-`AGENTS.md` between the `<!-- mxcli:begin -->` and `<!-- mxcli:end -->`
-markers. If you linked a whole `.claude/skills` or `.claude/lint-rules` folder
-here, those writes would land in this repo.
+In Claude Code:
 
-So the scripts link:
+```
+/plugin marketplace add garethloot/mxclaude
+/plugin install mxclaude@mxclaude
+```
 
-| From here | Into each project | Link type |
-| --- | --- | --- |
-| `rules/` | `.claude/rules/mxclaude/` | one folder link |
-| `skills/<name>/` | `.claude/skills/<name>/` | one folder link per skill |
-| `lint-rules/*.star` | `.claude/lint-rules/*.star` | one file link per rule |
+Or for the whole team, commit this to a Mendix project's
+`.claude/settings.json`; Claude Code then offers to install it when someone
+trusts the folder:
 
-`CLAUDE.md` is left alone. Claude Code loads every `.md` in `.claude/rules/`
-on its own, so nothing needs to go into `CLAUDE.md`, and mxcli's markers stay
-untouched.
+```json
+{
+  "extraKnownMarketplaces": {
+    "mxclaude": {
+      "source": { "source": "github", "repo": "garethloot/mxclaude" }
+    }
+  },
+  "enabledPlugins": {
+    "mxclaude@mxclaude": true
+  }
+}
+```
+
+Get updates with `/plugin marketplace update mxclaude`, or turn on
+auto-update for the marketplace in `/plugin`. Bump `version` in both
+`plugin.json` and `marketplace.json` when you release a change.
+
+To try local edits before pushing:
+`/plugin marketplace add C:\Users\gareth\mxclaude` (or `claude --plugin-dir
+plugins/mxclaude` for one session).
+
+## What the plugin does
+
+* **Skills**: `mxc-commit`, `mxc-commit-message`, `mxc-lint-fix`,
+  `mxc-mdl-change`. As plugin skills they show up as `/mxclaude:mxc-commit`
+  and so on, and never collide with the skills mxcli writes into
+  `.claude/skills/`.
+* **SessionStart hook** (`hooks/session-start.sh`), which only acts when the
+  project folder holds an `<App>.mpr`:
+  * It adds `rules/*.md` to the session context. Plugins cannot ship
+    `.claude/rules/` files, so this replaces the old linked rules folder.
+    `CLAUDE.md` is left alone, so mxcli's `<!-- mxcli:begin -->` /
+    `<!-- mxcli:end -->` section stays untouched.
+  * It copies `lint-rules/*.star` into the project's `.claude/lint-rules/`,
+    where `mxcli lint` finds them. It updates copies that changed, deletes
+    central rules the plugin no longer ships, leaves files that are not
+    mxclaude rules alone, and adds the copies to `.git/info/exclude`. It also
+    replaces symlinks left by the old link scripts. Set
+    `MXCLAUDE_NO_LINT_SYNC=1` to skip the copy.
+
+The hook is a bash script. On Windows Claude Code runs hooks through Git
+Bash, which it already needs.
 
 ## Naming, so nothing collides with mxcli
 
@@ -47,61 +83,28 @@ untouched.
   treats any file name it does not ship as your own rule and never overwrites
   it.
 * Start every central lint rule with a comment line that contains the word
-  `mxclaude` (see `lint-rules/gbs002_entity_folder_name.star`). On Windows the
-  script uses it to recognise its own hard-linked copies.
+  `mxclaude` (see `lint-rules/gbs002_entity_folder_name.star`). The hook uses
+  it to recognise its own copies.
 
-## Usage
+## Moving from the link scripts
 
-Windows (PowerShell):
+Projects linked with the old `scripts/link.*` keep working links until you
+pull this version, which removes the source paths. After installing the
+plugin, delete `.claude/rules/mxclaude` and the `.claude/skills/mxc-*` links
+in each project, and `~/.claude/rules/mxclaude` and `~/.claude/skills/mxc-*`
+if you used `--global`. The hook replaces the lint rule links by itself.
 
-```powershell
-# link into one project
-C:\Users\gareth\mxclaude\scripts\link.ps1 -Project C:\path\to\mendix-app
+## Devcontainers
 
-# remove the links again (only links that point here are removed)
-C:\Users\gareth\mxclaude\scripts\link.ps1 -Project C:\path\to\mendix-app -Remove
-
-# link skills and rules into your user profile (~\.claude) for every project
-C:\Users\gareth\mxclaude\scripts\link.ps1 -Global
-```
-
-macOS / Linux / inside a devcontainer:
-
-```bash
-~/mxclaude/scripts/link.sh /path/to/mendix-app
-~/mxclaude/scripts/link.sh /path/to/mendix-app --remove
-~/mxclaude/scripts/link.sh --global
-```
-
-Re-run the script after adding a new skill or lint rule here, so the new
-item gets its own link. Existing links pick up edits immediately.
-
-### Windows notes
-
-* If PowerShell refuses to run the script, start it with
-  `powershell -ExecutionPolicy Bypass -File C:\Users\gareth\mxclaude\scripts\link.ps1 -Project ...`
-
-* Folder links are junctions, which need no special rights.
-* File links (lint rules) are symbolic links, which need **Developer Mode**
-  (Settings → System → For developers) or an admin shell. Without it the
-  script falls back to hard links and warns you: hard links break when git
-  replaces the file here (e.g. after `git pull`), so re-run the script then.
-* The script adds the links to the project's `.git/info/exclude` (local only,
-  never committed) so they don't show up in the project's git status. Pass
-  `-NoExclude` to skip that.
-
-### Devcontainers
-
-`mxcli init` sets up a devcontainer. A link to `C:\Users\gareth\mxclaude`
-does not resolve inside the container. Either mount this folder into the
-container (add a `mounts` entry in `.devcontainer/devcontainer.json`) and run
-`link.sh` inside it, or work on the host.
+The plugin installs inside the container like anywhere else, so the old
+mount of this folder is no longer needed.
 
 ## Checking it works
 
 ```bash
-mxcli lint -p App.mpr --list-rules   # GBS### rules should show up as Starlark rules
+claude plugin validate .               # from this repo
+mxcli lint -p App.mpr --list-rules     # GBS### rules show up as Starlark rules
 ```
 
-In Claude Code, `/skills` should list the `mxc-*` skills, and `/memory`
-should show the files under `.claude/rules/mxclaude/`.
+In Claude Code, `/plugin` lists `mxclaude` as installed and `/skills` lists
+the `mxc-*` skills.

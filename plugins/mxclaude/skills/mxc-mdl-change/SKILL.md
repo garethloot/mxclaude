@@ -10,7 +10,7 @@ description: Make a change to a Mendix app (entities, microflows, pages, securit
    matches what exists.
 2. **Write the MDL** in a file under `mdlsource/`, following the mxcli skill
    for the kind of change (for example `write-microflows`, `create-page`,
-   `generate-domain-model`) and the rules in `.claude/rules/mxclaude/`.
+   `generate-domain-model`) and the mxclaude rules loaded at session start.
 3. **Check syntax** of the MDL before applying it (mxcli `check-syntax`
    skill). Fix errors and check again.
 4. **Apply** the MDL with mxcli.

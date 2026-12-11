@@ -30,7 +30,7 @@ A microflow that fits none of these gets no prefix.
 | `ACT_` | Action from a button, menu or navigation item |
 | `DSS_` | Data source that returns a single object (data view) |
 | `DSL_` | Data source that returns a list (list view, data grid) |
-| `VAL_` | Validation |
+| `VAL_` | Validation; returns a Boolean named `IsValid` (`returns Boolean as $IsValid`) |
 | `OEN_` / `OCH_` / `OLE_` | On enter / on change / on leave of an input widget |
 | `CAL_{Entity}_{Attribute}` | Calculated attribute |
 | `BCO_` / `ACO_` | Before / after commit event of `{Entity}` |

@@ -1,0 +1,41 @@
+-- Snippet: <Entity>_NewEdit popup page.
+-- Copy for: creating and editing one object. Replace Sales -> <Module>,
+-- Customer -> <Entity>, the widgets, and the roles. Swap the layout for the
+-- project's own popup layout if it has one.
+-- Conventions:
+--   * <Entity>_NewEdit (or _New / _Edit) in <Entity>/Pages (GBS010, GBS011).
+--   * Save is a plain `save changes` button: the BCO_ event validates
+--     (bco.mdl), so no ACT_ save flow.
+--   * Every page gets an explicit grant; never to Anonymous unless asked.
+-- Write pages before the overview page that opens them.
+
+mdl 1;
+create or modify page Sales.Customer_NewEdit folder 'Customer/Pages' (
+  Title: 'Customer',
+  Layout: Atlas_Core.PopupLayout,
+  Params: ( $Customer: Sales.Customer )
+) {
+  placeholder Main {
+    layoutgrid mainGrid {
+      row {
+        column (DesktopWidth: AutoFill) {
+          dataview customerDataView (
+            DataSource: $Customer,
+            FormOrientation: Vertical,
+            ShowFooter: true
+          ) {
+            textbox nameTextBox (Label: 'Name', Attribute: Name)
+            textbox emailTextBox (Label: 'Email', Attribute: Email)
+            checkbox isActiveCheckBox (Label: 'Active', Attribute: IsActive)
+            footer {
+              actionbutton saveButton (Caption: 'Save', Action: save changes close page, ButtonStyle: Primary)
+              actionbutton cancelButton (Caption: 'Cancel', Action: cancel changes close page)
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+grant view on page Sales.Customer_NewEdit to Sales.Administrator;

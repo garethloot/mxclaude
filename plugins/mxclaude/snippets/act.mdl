@@ -1,0 +1,29 @@
+-- Snippet: ACT_ action flow behind a button.
+-- Copy for: a button or menu item that does more than a page action can.
+-- Replace Sales -> <Module>, Customer -> <Entity>, and the body.
+-- Conventions:
+--   * ACT_<Entity>_<Verb> in <Entity>/Flows/ACT (GBS003, GBS004).
+--   * The UI calls it, so it needs at least one allowed role (GBS012).
+--   * Don't write an ACT_ just to create an object and open a page, or to save:
+--     the button actions `create object ... then show page` and
+--     `save changes` do that (see page-overview.mdl, page-newedit.mdl).
+--   * Change and commit in one activity (CONV021). The commit runs events, so
+--     BCO_Customer validates the change; never add `without events` to skip it.
+--   * Put reusable steps in a sub-flow (no prefix, directly in Customer/Flows).
+
+mdl 1;
+/** Marks the customer inactive and saves it. */
+create or modify microflow Sales.ACT_Customer_Deactivate (
+  @position(100, 100)
+  $Customer: Sales.Customer
+)
+folder 'Customer/Flows/ACT'
+begin
+  @start(100, 200)
+  @position(250, 200)
+  change $Customer (IsActive = false) commit refresh;
+  @position(400, 200)
+  return;
+end;
+
+grant execute on microflow Sales.ACT_Customer_Deactivate to Sales.Administrator;

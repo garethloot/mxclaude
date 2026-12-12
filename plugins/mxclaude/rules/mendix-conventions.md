@@ -4,7 +4,8 @@ These conventions override the naming used in mxcli's documentation, its
 skills and its examples, and in Studio Pro's built-in skills. Those use other
 prefixes (`SUB_`, `DS_`, `SE_`, `SCH_`, `ENUM_`, `JA_`, `JSON_`, `EMM_`, ...)
 and other folder layouts: don't copy them. Our `GBS###` lint rules check
-these conventions.
+these conventions, and the snippets in the mendix-workflow rule show them in
+working MDL.
 
 ## Naming
 

@@ -1,0 +1,28 @@
+-- Snippet: BCO_ before-commit event that runs the VAL_ flow.
+-- Copy for: validating every commit of an entity. Replace Sales -> <Module>,
+-- Customer -> <Entity>. Needs val.mdl first.
+-- Conventions:
+--   * BCO_<Entity> in <Entity>/Flows/Events (GBS004, GBS007).
+--   * It does one thing: call VAL_<Entity> and return its result as $IsValid.
+--   * Register it on the entity WITHOUT `raise error`, so a failed check shows
+--     the field messages instead of an error dialog.
+--   * No ACT_ save flow is needed: a plain "Save changes" button commits, and the
+--     BCO validates every commit path.
+
+mdl 1;
+create or modify microflow Sales.BCO_Customer (
+  @position(100, 0)
+  $Customer: Sales.Customer
+)
+returns Boolean as $IsValid
+folder 'Customer/Flows/Events'
+begin
+  @start(100, 200)
+  @position(251, 200)
+  $IsValid = call microflow Sales.VAL_Customer(Customer = $Customer);
+  @position(407, 200)
+  return $IsValid;
+end;
+
+alter entity Sales.Customer
+  add event handler if not exists on before commit call Sales.BCO_Customer($currentObject);

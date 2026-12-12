@@ -10,8 +10,8 @@
     {
       "name": "mxclaude",
       "source": "./plugins/mxclaude",
-      "description": "Mendix skills (commit, commit message, lint fix, MDL change), always-on Mendix conventions and the GBS### mxcli lint rules",
-      "version": "1.0.0",
+      "description": "Mendix skills (commit, commit message, lint fix, change via mxcli or Studio Pro MCP), checked MDL snippets, always-on Mendix conventions and the GBS### mxcli lint rules",
+      "version": "1.1.0",
       "category": "development",
       "keywords": ["mendix", "mxcli", "mdl", "lint"]
     }

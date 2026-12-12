@@ -1,0 +1,25 @@
+-- Snippet: DSL_ list data source.
+-- Copy for: a list view or data grid fed by a microflow. Replace Sales -> <Module>,
+-- Customer -> <Entity>, and the retrieve.
+-- Conventions:
+--   * DSL_<Entity>_<What> returns a LIST (GBS009), in <Entity>/Flows/DS (GBS004).
+--   * The UI calls it, so it needs at least one allowed role (GBS012).
+--   * Use a microflow data source only when a plain database or association
+--     source can't do it.
+
+mdl 1;
+/** Active customers, by name. */
+create or modify microflow Sales.DSL_Customer_Active ()
+returns List of Sales.Customer as $CustomerList
+folder 'Customer/Flows/DS'
+begin
+  @start(100, 200)
+  @position(250, 200)
+  retrieve $CustomerList from Sales.Customer
+    where IsActive = true
+    sort by Name asc;
+  @position(400, 200)
+  return $CustomerList;
+end;
+
+grant execute on microflow Sales.DSL_Customer_Active to Sales.User, Sales.Administrator;

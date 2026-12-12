@@ -1,0 +1,44 @@
+-- Snippet: VAL_ validation flow.
+-- Copy for: rules the entity itself can't express. Replace Sales -> <Module>,
+-- Customer -> <Entity>, and the check.
+-- Conventions:
+--   * VAL_<Entity>($<Entity>) returns Boolean as $IsValid (GBS013),
+--     in <Entity>/Flows (GBS004).
+--   * $IsValid starts true. One decision per rule; the condition is the VALID
+--     case. The false branch sets $IsValid = false and shows validation feedback.
+--   * Every check runs, so the user sees all messages at once. Never return
+--     from a branch: one `return $IsValid` at the end.
+--   * Layout: main line on one row; the false branch straight below its
+--     decision (+130, +260); the next decision about 135 px right of the
+--     previous merge. Move the return along.
+--   * No grant: it is called from BCO_Customer, not from the UI.
+-- To add a check, repeat the `if ... end if;` block.
+
+mdl 1;
+/** Checks the rules for a customer that the entity can't express. */
+create or modify microflow Sales.VAL_Customer (
+  @position(-123, -148)
+  $Customer: Sales.Customer
+)
+returns Boolean as $IsValid
+folder 'Customer/Flows'
+begin
+  @start(-123, -53)
+  @position(16, -53)
+  declare $IsValid Boolean = true;
+  @position(193, -53)
+  @anchor(true: (from: right), false: (from: bottom))
+  @merge(328, -53)
+  @caption 'Email filled in?'
+  if not($Customer/IsActive) or $Customer/Email != empty then
+  else
+    @position(193, 77)
+    @anchor(from: bottom, to: top)
+    set $IsValid = false;
+    @position(193, 207)
+    @anchor(to: top)
+    validation feedback $Customer/Email message 'An active customer needs an email address.';
+  end if;
+  @position(434, -53)
+  return $IsValid;
+end;

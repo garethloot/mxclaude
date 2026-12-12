@@ -1,0 +1,27 @@
+-- Snippet: DSS_ single-object data source.
+-- Copy for: a data view fed by a microflow. Replace Sales -> <Module>,
+-- Customer -> <Entity>, and the retrieve.
+-- Conventions:
+--   * DSS_<Entity>_<What> returns ONE object (GBS009), in <Entity>/Flows/DS (GBS004).
+--   * `first` binds an object; without it a retrieve returns a list.
+--   * The UI calls it, so it needs at least one allowed role (GBS012).
+
+mdl 1;
+/** The customer with this email address, or empty. */
+create or modify microflow Sales.DSS_Customer_ByEmail (
+  @position(100, 100)
+  $Email: String
+)
+returns Sales.Customer as $Customer
+folder 'Customer/Flows/DS'
+begin
+  @start(100, 200)
+  @position(250, 200)
+  retrieve $Customer from Sales.Customer
+    where Email = $Email
+    first;
+  @position(400, 200)
+  return $Customer;
+end;
+
+grant execute on microflow Sales.DSS_Customer_ByEmail to Sales.User, Sales.Administrator;

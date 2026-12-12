@@ -14,6 +14,7 @@ mxclaude/
     ├── skills/         # mxc-* skills, loaded by Claude Code as plugin skills
     ├── rules/          # always-on guidance, injected at session start
     ├── lint-rules/     # gbs###_*.star, copied into .claude/lint-rules/
+    ├── snippets/       # MDL starting points the change skills copy from
     ├── templates/      # starting points to copy by hand, e.g. lint-config.yaml
     └── hooks/
         ├── hooks.json
@@ -56,10 +57,20 @@ plugins/mxclaude` for one session).
 
 ## What the plugin does
 
-* **Skills**: `mxc-commit`, `mxc-commit-message`, `mxc-lint-fix`,
-  `mxc-mdl-change`. As plugin skills they show up as `/mxclaude:mxc-commit`
-  and so on, and never collide with the skills mxcli writes into
+* **Skills**: `mxc-commit`, `mxc-commit-message`, `mxc-lint-fix`, and one
+  skill per way of changing an app: `mxc-change-mxcli` (Studio Pro closed:
+  MDL straight into the app, from a clean git state) and
+  `mxc-change-studio` (Studio Pro open: over MCP, through `mxcli --mcp` or
+  Studio Pro's own tools). The always-on `mendix-workflow` rule says which
+  one applies. As plugin skills they show up as `/mxclaude:mxc-commit` and
+  so on, and never collide with the skills mxcli writes into
   `.claude/skills/`.
+* **Snippets** (`snippets/*.mdl`): checked MDL that already follows our
+  conventions (entity, `VAL_`, `BCO_`, `DSL_`, `DSS_`, `ACT_`, `_NewEdit`
+  and `_Overview` pages), built on an example `Sales.Customer`. Both change
+  skills start from them; on the Studio Pro route they are the specification
+  for what to build with Lisp. The rule lists them with absolute paths: the
+  hook replaces `{{PLUGIN_ROOT}}` in rules with the plugin's folder.
 * **SessionStart hook** (`hooks/session-start.sh`), which only acts when the
   project folder holds an `<App>.mpr`:
   * It adds `rules/*.md` to the session context. Plugins cannot ship
@@ -105,6 +116,25 @@ mount of this folder is no longer needed.
 claude plugin validate .               # from this repo
 mxcli lint -p App.mpr --list-rules     # GBS### rules show up as Starlark rules
 ```
+
+### Snippets
+
+Run this after changing a snippet, a convention or a GBS rule:
+
+```bash
+scripts/check-snippets.sh                 # syntax only, no app needed
+scripts/check-snippets.sh path/to/App.mpr # also apply them to a copy of the app and lint
+```
+
+The second form copies the app to a temp folder, creates a `Sales` module,
+applies every snippet in dependency order (`ORDER` in the script), and fails
+on any error or warning that mxcli check or `mxcli lint -m Sales` reports,
+with this repo's GBS rules. The app itself is never written. It needs an app
+with Atlas_Core and without a `Sales` module. Add a new snippet to `ORDER`
+too, or the script fails.
+
+Change a convention and its snippet together: the snippet is what Claude
+copies, and the lint rule catches what it gets wrong.
 
 In Claude Code, `/plugin` lists `mxclaude` as installed and `/skills` lists
 the `mxc-*` skills.

@@ -5,7 +5,8 @@
 #      where mxcli lint picks them up (mxcli never overwrites files it does not
 #      ship), and keeps them out of the project's git status;
 #   2. prints the plugin's rules/*.md, which Claude Code adds to the session
-#      context (plugins cannot ship .claude/rules/ files themselves).
+#      context (plugins cannot ship .claude/rules/ files themselves), with
+#      {{PLUGIN_ROOT}} replaced by the plugin's path.
 # Set MXCLAUDE_NO_LINT_SYNC=1 to skip step 1.
 set -uo pipefail
 
@@ -46,8 +47,12 @@ if [[ "${MXCLAUDE_NO_LINT_SYNC:-0}" != "1" ]]; then
 fi
 
 # --- 2. rules into context -----------------------------------------------
+# {{PLUGIN_ROOT}} in a rule becomes the plugin's path, so rules can point at
+# files such as snippets/*.mdl that Claude then reads on demand.
+root="${PLUGIN//\\//}"
 for f in "$PLUGIN"/rules/*.md; do
   printf '\n<!-- mxclaude rule: %s -->\n' "$(basename "$f")"
-  cat "$f"
+  text="$(cat "$f")"
+  printf '%s\n' "${text//'{{PLUGIN_ROOT}}'/"$root"}"
 done
 exit 0

@@ -1,0 +1,38 @@
+-- Snippet: <Entity>_Overview page with a data grid.
+-- Copy for: listing one entity. Replace Sales -> <Module>, Customer -> <Entity>,
+-- the columns, and the roles. Swap the layout for the project's own if it has one.
+-- Conventions:
+--   * <Entity>_Overview in <Entity>/Pages (GBS010, GBS011).
+--   * Database data source; use a DSL_ flow (dsl.mdl) only when the
+--     database source can't express the list.
+--   * "New" uses the `create object ... then show page` button action, not an
+--     ACT_ flow. Needs page-newedit.mdl first.
+--   * Every page gets an explicit grant; never to Anonymous unless asked.
+
+mdl 1;
+create or modify page Sales.Customer_Overview folder 'Customer/Pages' (
+  Title: 'Customers',
+  Layout: Atlas_Core.Atlas_Default
+) {
+  placeholder Main {
+    actionbutton newButton (
+      Caption: 'New',
+      Action: create object Sales.Customer then show page Sales.Customer_NewEdit,
+      ButtonStyle: Primary
+    )
+    datagrid customerGrid (
+      DataSource: database from Sales.Customer sort by Name asc,
+      onClick: show page Sales.Customer_NewEdit(Customer = $currentObject)
+    ) {
+      column (Attribute: Name, Caption: 'Name') {
+        textfilter nameFilter
+      }
+      column (Attribute: Email, Caption: 'Email') {
+        textfilter emailFilter
+      }
+      column (Attribute: IsActive, Caption: 'Active')
+    }
+  }
+};
+
+grant view on page Sales.Customer_Overview to Sales.User, Sales.Administrator;

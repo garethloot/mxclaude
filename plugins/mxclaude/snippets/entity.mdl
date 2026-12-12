@@ -1,0 +1,29 @@
+-- Snippet: persistent entity with module-role access.
+-- Copy for: a new entity. Replace Sales -> <Module>, Customer -> <Entity>,
+-- the attributes, and the roles with the module's own roles.
+-- Conventions (rules/mendix-conventions.md):
+--   * Singular PascalCase entity, PascalCase attributes, no abbreviations.
+--   * Required and unique checks live on the entity, each with a message.
+--     Everything else goes in VAL_Customer (val.mdl).
+--   * Index an attribute that flows look objects up by (here Email, used by
+--     DSS_Customer_ByEmail). The index goes after the closing parenthesis.
+--   * Every module role gets explicit access. Anonymous gets none.
+--   * Entities have no folder, but everything that belongs to the entity goes in
+--     the Customer/ folder (Flows/, Pages/, Resources/). The other snippets
+--     create those folders through their `folder` clause.
+
+mdl 1;
+/** A customer we sell to. */
+@position(100, 100)
+create or modify persistent entity Sales.Customer (
+  Name: String(200) not null error message 'Name is required.'
+    unique error message 'A customer with this name already exists.',
+  Email: String(200),
+  IsActive: Boolean default true
+)
+index (Email);
+
+grant read (Name, Email, IsActive) on entity Sales.Customer to Sales.User;
+
+grant create, delete, read (Name, Email, IsActive), write (Name, Email, IsActive)
+  on entity Sales.Customer to Sales.Administrator;

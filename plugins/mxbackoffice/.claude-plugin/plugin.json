@@ -1,0 +1,10 @@
+{
+  "name": "mxbackoffice",
+  "version": "1.0.0",
+  "description": "Back-office conventions for Mendix apps with a Backoffice module: the mxc-backoffice skill and the BOF001 mxcli lint rule. Builds on the mxclaude plugin.",
+  "author": {
+    "name": "Gareth Loot"
+  },
+  "repository": "https://github.com/garethloot/mxclaude",
+  "keywords": ["mendix", "mxcli", "backoffice", "lint"]
+}

@@ -40,7 +40,9 @@ def check():
         foreign = foreign_entity(f.name)
         if foreign != None:
             module, entity = foreign[0], foreign[1]
-            if entity in entity_names.get(module, {}):
+            # Lint may not see entities of some modules (marketplace modules):
+            # only flag a missing entity in a module it knows.
+            if entity in entity_names.get(module, {}) or module not in entity_names:
                 continue
             violations.append(violation(
                 message = "Folder '%s' in module %s is for entity %s.%s, which does not exist" % (

@@ -11,7 +11,7 @@
       "name": "mxclaude",
       "source": "./plugins/mxclaude",
       "description": "Mendix skills (commit, commit message, lint fix, change via mxcli or Studio Pro MCP), checked MDL snippets, always-on Mendix conventions (including the VAL_ validation-flow design) and the GBS### mxcli lint rules",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "development",
       "keywords": ["mendix", "mxcli", "mdl", "lint"]
     },

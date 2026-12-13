@@ -18,8 +18,13 @@ the same shape:
   `return $IsValid` at the end.
 * Required and unique checks stay on the entity, as validation rules with a
   message. The VAL_ flow holds only rules the entity can't express.
-* A `BCO_<Entity>` before-commit event calls it and returns its result.
-  No grant is needed.
+* One caller per entity, never both:
+  * By default, a `BCO_<Entity>` before-commit event calls it and returns
+    its result, and the pages use the default save button.
+  * When the entity's saves go through `ACT_` flows, because a default
+    button can't do the job, each such ACT_ calls it first and commits only
+    when `$IsValid` is true. The entity then has no BCO_.
+* No grant is needed.
 
 Before you build one, open an existing VAL_ flow in the project, if there is
 one, and copy its layout. The MDL template with layout coordinates is

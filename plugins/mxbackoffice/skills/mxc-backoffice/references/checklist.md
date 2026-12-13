@@ -5,13 +5,18 @@ Part of the `mxc-backoffice` skill, from the central mxclaude repo
 
 Work through this before you report a back office as done.
 
+First check that the entity has one validation route: a `BCO_<Entity>` and
+default buttons (route A), or `ACT_` flows that call `VAL_<Entity>` and no
+BCO_ (route B). Never both.
+
 1. Run `check-errors` on the module through `lisp_run_script`. It must
    report no problems.
 2. Run `mxcli lint -p <App>.mpr`:
    * There must be no new BOF001, GBS, SEC or CONV026 findings.
    * Expected findings for this setup:
-     * CONV016 ("no event handlers"), because the BCO_ validates on
-       purpose.
+     * CONV016 ("no event handlers"), on route A only, because the BCO_
+       validates on purpose. On route B it must not fire for this entity:
+       there is no BCO_.
      * MPR010 ("not inside a layout grid") on the `_BOF_NewEdit` pages,
        because the layout provides the grid.
 
@@ -28,6 +33,8 @@ Work through this before you report a back office as done.
      and nothing is saved.
    * A duplicate or empty name shows the entity's message.
    * Saving valid data closes the overlay, and the row appears in the grid.
+     On route B, the ACT_'s extra work (related objects, status, and so on)
+     is done too.
    * Delete deletes the object and closes the overlay.
    * Each related-entity link shows only in View mode. It opens the related
      overview filtered on this object.

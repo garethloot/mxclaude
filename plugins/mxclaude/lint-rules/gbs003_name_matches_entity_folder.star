@@ -12,12 +12,20 @@ UNIT_TESTS = "Unit Tests"
 # A prefix is 2 to 5 capitals followed by an underscore: ACT_, DSS_, BCO_, TEST_.
 PREFIX = "^[A-Z]{2,5}_"
 
+def folder_entity(name, entities_in_module):
+    """The entity a folder is named after: '<Entity>', or '_<OtherModule> <Entity>'."""
+    if name in entities_in_module:
+        return name
+    if name.startswith("_") and " " in name:
+        return name.split(" ", 1)[1]
+    return None
+
 def entity_folder(segments, entities_in_module):
     """The entity a document's folder belongs to, or None."""
-    if len(segments) >= 1 and segments[0] in entities_in_module:
-        return segments[0]
-    if len(segments) >= 2 and segments[0] == UNIT_TESTS and segments[1] in entities_in_module:
-        return segments[1]
+    if len(segments) >= 2 and segments[0] == UNIT_TESTS:
+        return folder_entity(segments[1], entities_in_module)
+    if len(segments) >= 1:
+        return folder_entity(segments[0], entities_in_module)
     return None
 
 def check():

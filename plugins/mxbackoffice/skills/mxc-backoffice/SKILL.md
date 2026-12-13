@@ -45,8 +45,8 @@ substitute layouts, templates, enumerations or styles.
 ## 1. Find a reference back office in the project
 
 Look for an entity that already has a complete back office: an
-`<Entity>_BOF_Overview`, an `<Entity>_BOF_NewEdit`, a `VAL_<Entity>` and a
-`BCO_<Entity>`.
+`<Entity>_BOF_Overview`, an `<Entity>_BOF_NewEdit`, a `VAL_<Entity>`, and
+either a `BCO_<Entity>` or `ACT_<Entity>_` flows (see step 5).
 
 ```
 mxcli -p <App>.mpr -c "select ObjectType, QualifiedName from catalog.objects where Name like '%_BOF_%';"
@@ -81,7 +81,8 @@ open it.
 
 ## 4. Validation
 
-`VAL_<Entity>($<Entity>) : Boolean` in `<Entity>/Flows`, built to the
+`VAL_<Entity>($<Entity>) : Boolean` in `<Entity>/Flows`, called from the
+`BCO_` event or from the `ACT_` flows (step 5), built to the
 `mendix-validation-flows` rule from the mxclaude plugin, with its snippet
 `snippets/val.mdl` in that plugin. In short:
 
@@ -90,7 +91,22 @@ open it.
   `$IsValid = false` and shows validation feedback.
 * All checks run, then there is one `return $IsValid`.
 
-## 5. Before commit
+## 5. Buttons and who calls VAL_
+
+Pick one route per entity, and tell the user which one and why. Never use
+both on one entity: `VAL_` would run twice, and the BCO_ would block the
+ACT_'s own commit with the same messages.
+
+### Route A (default): default buttons and a BCO_ event
+
+Use the default button actions whenever they do the whole job:
+
+| Button | Default action |
+| --- | --- |
+| New | create object, then show page |
+| Save | save changes, close page |
+| Cancel | cancel changes, close page |
+| Delete | delete, close page |
 
 * Create `BCO_<Entity>($<Entity>) : Boolean` in `<Entity>/Flows/Events`. It
   does only one thing: `$IsValid = call microflow VAL_<Entity>`, then
@@ -98,9 +114,44 @@ open it.
 * Register it on the entity as **before commit**. Pass the event object, and
   set **raise error = false**. With raise error on, a failed check shows an
   error dialog instead of the field messages.
-* Don't add an ACT_ save microflow. Save is a plain "Save changes" button,
-  and the BCO validates every commit path, including commits from other
-  microflows. This breaks CONV016 ("no event handlers") on purpose.
+* Don't add ACT_ flows for save, create or delete. The BCO validates every
+  commit path, including commits from other microflows. This breaks CONV016
+  ("no event handlers") on purpose.
+
+### Route B: ACT_ flows that call VAL_ themselves
+
+Use this only when a default action can't do the job, for example when:
+
+* saving must do more than commit this one object: set derived or audit
+  fields, commit related objects, change a status, or call another flow or
+  an integration;
+* creating needs set-up the create-object action can't do, such as defaults
+  that depend on other data;
+* deleting needs a check first, or has to clean up related data that delete
+  behaviour on the association can't handle.
+
+Only replace the buttons that need it. Keep the default action for the
+others (a plain Delete can stay a delete button, and Cancel stays
+"cancel changes").
+
+* Build the flows from mxclaude's `snippets/act.mdl`, in
+  `<Entity>/Flows/ACT`: `ACT_<Entity>_Save`, `ACT_<Entity>_New`,
+  `ACT_<Entity>_Delete`, as needed.
+* **`ACT_<Entity>_Save($<Entity>)`**:
+  1. First action: `$IsValid = call microflow VAL_<Entity>($<Entity>)`.
+  2. Decision `$IsValid` ("Valid?"). false: end the flow, commit nothing,
+     and leave the page open, so the user sees the field messages.
+  3. true: the extra logic, then commit `$<Entity>` (and the related
+     objects), then close the page.
+* Any other ACT_ that changes and commits the entity also calls `VAL_`
+  first, the same way.
+* **No `BCO_<Entity>`.** If the entity has one, remove the event handler
+  and the flow, and tell the user. Then CONV016 doesn't fire for this
+  entity. Every flow that commits the entity is now responsible for calling
+  `VAL_`, so check the other commits of this entity in the module and tell
+  the user about any that skip it.
+* The required and unique validation rules on the entity still run on
+  every commit.
 
 ## 6. Pages
 
@@ -153,6 +204,8 @@ link on their parent's detail page don't need their own menu item.
   * A role that can see the menu item must be able to open the page.
 * `VAL_` and `BCO_` flows need no grants. Event handlers and sub-microflows
   don't check them.
+* On route B, grant every `ACT_` flow to the back-office role only. The UI
+  calls them, so they need a role (GBS012).
 
 ## 9. Check before you report done
 

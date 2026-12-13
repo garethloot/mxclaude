@@ -52,6 +52,8 @@ def check():
         entity = None
         if len(segments) >= 1 and segments[0] in known:
             entity = segments[0]
+        elif len(segments) >= 1 and segments[0].startswith("_") and " " in segments[0]:
+            entity = segments[0].split(" ", 1)[1]      # '_<OtherModule> <Entity>'
         if entity == None:
             continue
 

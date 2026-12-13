@@ -7,8 +7,10 @@
 --   * Don't write an ACT_ just to create an object and open a page, or to save:
 --     the button actions `create object ... then show page` and
 --     `save changes` do that (see page-overview.mdl, page-newedit.mdl).
---   * Change and commit in one activity (CONV021). The commit runs events, so
---     BCO_Customer validates the change; never add `without events` to skip it.
+--   * Change and commit in one activity (CONV021). Never add `without events`.
+--   * Who validates: if Customer has a BCO_Customer, the commit runs it. If the
+--     entity's saves go through ACT_ flows instead, it has no BCO_: call
+--     VAL_Customer first and commit only when $IsValid is true.
 --   * Put reusable steps in a sub-flow (no prefix, directly in Customer/Flows).
 
 mdl 1;

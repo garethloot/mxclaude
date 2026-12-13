@@ -11,7 +11,8 @@
 --   * Layout: main line on one row; the false branch straight below its
 --     decision (+130, +260); the next decision about 135 px right of the
 --     previous merge. Move the return along.
---   * No grant: it is called from BCO_Customer, not from the UI.
+--   * No grant: it is called from BCO_Customer, or from ACT_ flows when the
+--     entity has no BCO_, never from the UI.
 -- To add a check, repeat the `if ... end if;` block.
 
 mdl 1;

@@ -7,7 +7,8 @@
 --   * Register it on the entity WITHOUT `raise error`, so a failed check shows
 --     the field messages instead of an error dialog.
 --   * No ACT_ save flow is needed: a plain "Save changes" button commits, and the
---     BCO validates every commit path.
+--     BCO validates every commit path. If saves must go through ACT_ flows, drop
+--     the BCO_ and let each ACT_ call VAL_Customer instead (never both).
 
 mdl 1;
 create or modify microflow Sales.BCO_Customer (

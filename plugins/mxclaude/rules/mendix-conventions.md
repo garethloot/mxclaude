@@ -94,11 +94,12 @@ and `Home_{Desktop|Tablet|Phone}_{UserRole}` for role-specific ones.
 ### Folders in a module
 
 Every module uses this folder layout. `<Entity>` is a folder named exactly
-like an entity in the module's domain model. Everything else is a literal
-folder name.
+like an entity in the module's domain model. `_<OtherModule> <Entity>` is an
+entity in another module. Everything else is a literal folder name.
 
 ```
 <Module>
+├── _<OtherModule> <Entity>/      an entity from another module (see below); same layout as <Entity>/
 ├── <Entity>/
 │   ├── Flows/                    sub-microflows and sub-nanoflows
 │   │   ├── ACT/                  action microflows and nanoflows
@@ -125,6 +126,33 @@ folder name.
 * A document that belongs to one entity goes under that entity's folder.
   Only what is shared by several entities goes in the module-level `Flows/`,
   `Pages/` and `Resources/`.
+
+### Entities from other modules
+
+When a module has pages or flows for an entity that lives in another module,
+they go in a top-level folder named `_<OtherModule> <Entity>`: an
+underscore, the other module's name, a space, and the entity's name
+(`_Administration Account`). The underscore puts these folders together, at
+the top, apart from the module's own entities.
+
+* Inside it, use the same folders as an entity folder: `Flows/` with `ACT/`,
+  `DS/`, `UIEvents/`, and `Pages/`, `Resources/`.
+* Name documents as for an own entity, after the entity alone, without the
+  module: `ACT_Account_Deactivate`, `Account_Overview`.
+* Unit tests for it go in `Unit Tests/_<OtherModule> <Entity>/`.
+* Event handlers (`BCO_`, `ACO_`, ...) of the other module's entity belong to
+  that module, not here: an entity's events live in its own module.
+* Use this folder only when the documents belong to this module's feature.
+  If they only make sense with the other module, put them in that module.
+
+```
+Sales
+├── Customer/
+└── _Administration Account/
+    ├── Flows/
+    │   └── ACT/                  ACT_Account_LinkCustomer
+    └── Pages/                    Account_Select
+```
 
 ## Security
 

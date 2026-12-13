@@ -28,10 +28,13 @@ One page handles new, view and edit.
     children (see "Links to related entities").
   * Footer: a **Delete** button.
     * Danger, icon `Atlas_Core.Atlas.trash-can`, action delete, close page.
+      On route B with an `ACT_<Entity>_Delete`: call that microflow instead.
     * Visible on `$DetailViewMode`: NewMode no, ViewMode yes, EditMode yes,
       (empty) no.
 * `Extra` (the top bar), in this order:
-  * **Save**: Primary, save changes, close page.
+  * **Save**: Primary, save changes, close page. On route B: call microflow
+    `ACT_<Entity>_Save($<Entity>)`, which validates, commits and closes the
+    page itself.
     * Visible: NewMode yes, ViewMode no, EditMode yes, (empty) no.
   * **Edit**: Primary, icon `Atlas_Core.Atlas.pencil`.
     * Action: show page
@@ -85,7 +88,12 @@ Layout `Responsive_Backoffice_DataView`, template
 * `Buttons`: a **New** button. Primary, icon `Atlas_Core.Atlas.add`. Action:
   create object `<Module>.<Entity>`, then show page `<Entity>_BOF_NewEdit`
   with `DetailViewMode = <Mode>.NewMode`. No title override: a new object has
-  no name yet.
+  no name yet. On route B with an `ACT_<Entity>_New`: call that microflow; it
+  creates the object and opens the page in `NewMode`.
+
+The default actions are the norm. A button calls an `ACT_` flow only on
+route B (SKILL.md step 5), and only when its default action can't do the
+job.
 
 **Opened from a parent's detail page:** give the overview an optional
 parameter `$<Parent>`. Use it as the default value of the parent drop-down

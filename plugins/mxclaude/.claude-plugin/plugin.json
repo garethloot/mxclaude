@@ -1,6 +1,6 @@
 {
   "name": "mxclaude",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Mendix skills, conventions and GBS### mxcli lint rules for projects built with mxcli",
   "author": {
     "name": "Gareth Loot"

@@ -11,7 +11,7 @@
       "name": "mxclaude",
       "source": "./plugins/mxclaude",
       "description": "Mendix skills (commit, commit message, lint fix, change via mxcli or Studio Pro MCP), checked MDL snippets, always-on Mendix conventions (including the VAL_ validation-flow design) and the GBS### mxcli lint rules",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "category": "development",
       "keywords": ["mendix", "mxcli", "mdl", "lint"]
     },
@@ -19,7 +19,7 @@
       "name": "mxbackoffice",
       "source": "./plugins/mxbackoffice",
       "description": "Back-office conventions for Mendix apps with a Backoffice module: the mxc-backoffice skill (overview and detail pages, validation, before commit, navigation, security) and the BOF001 mxcli lint rule. Builds on mxclaude.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "development",
       "keywords": ["mendix", "mxcli", "backoffice", "lint"]
     }

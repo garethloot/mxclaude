@@ -3,7 +3,7 @@
 This rule comes from the central mxclaude repo. Edit it there, not in the
 project.
 
-Every `VAL_<Entity>($<Entity>) : Boolean` flow, in `<Entity>/Flows`, has
+Every `VAL_<Entity>($<Entity>) : Boolean` flow, in `<Entity>/Flows/VAL`, has
 the same shape:
 
 * The first action is `declare $IsValid Boolean = true`.

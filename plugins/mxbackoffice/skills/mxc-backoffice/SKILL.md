@@ -81,7 +81,7 @@ open it.
 
 ## 4. Validation
 
-`VAL_<Entity>($<Entity>) : Boolean` in `<Entity>/Flows`, called from the
+`VAL_<Entity>($<Entity>) : Boolean` in `<Entity>/Flows/VAL`, called from the
 `BCO_` event or from the `ACT_` flows (step 5), built to the
 `mendix-validation-flows` rule from the mxclaude plugin, with its snippet
 `snippets/val.mdl` in that plugin. In short:

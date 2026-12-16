@@ -3,7 +3,7 @@
 -- Customer -> <Entity>, and the check.
 -- Conventions:
 --   * VAL_<Entity>($<Entity>) returns Boolean as $IsValid (GBS013),
---     in <Entity>/Flows (GBS004).
+--     in <Entity>/Flows/VAL (GBS004).
 --   * $IsValid starts true. One decision per rule; the condition is the VALID
 --     case. The false branch sets $IsValid = false and shows validation feedback.
 --   * Every check runs, so the user sees all messages at once. Never return
@@ -22,7 +22,7 @@ create or modify microflow Sales.VAL_Customer (
   $Customer: Sales.Customer
 )
 returns Boolean as $IsValid
-folder 'Customer/Flows'
+folder 'Customer/Flows/VAL'
 begin
   @start(-123, -53)
   @position(16, -53)

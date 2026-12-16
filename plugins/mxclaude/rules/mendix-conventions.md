@@ -49,7 +49,8 @@ A microflow that fits none of these gets no prefix.
 | `ASU_` / `BSD_` / `HCH_` | Sub-microflow of `AfterStartUp` / `BeforeShutDown` / `HealthCheck` |
 
 The app-level microflows themselves are named `AfterStartUp`, `BeforeShutDown`
-and `HealthCheck`, without a prefix.
+and `HealthCheck`, without a prefix. They and their sub-microflows sit in a
+`Flows/App/` folder, at module level or under the entity they belong to.
 
 ### Other documents
 
@@ -103,9 +104,14 @@ entity in another module. Everything else is a literal folder name.
 ├── <Entity>/
 │   ├── Flows/                    sub-microflows and sub-nanoflows
 │   │   ├── ACT/                  action microflows and nanoflows
+│   │   ├── App/                  app-level microflows and their sub-microflows (ASU_, BSD_, HCH_)
+│   │   ├── CAL/                  calculated attribute microflows (CAL_)
 │   │   ├── DS/                   data source microflows and nanoflows
-│   │   ├── Events/               entity event handlers (BCO_, ACO_, BCR_, ACR_, BDE_, ADE_, BRO_, ARO_)
-│   │   ├── UIEvents/             on enter / on change / on leave flows (OEN_, OCH_, OLE_)
+│   │   ├── Events/               entity event handlers (BCO_, ACO_, BCR_, ACR_, BDE_, ADE_, BRO_, ARO_) and scheduled events (SCE_)
+│   │   ├── Integration/          consumed and published service operations (CWS_, CRS_, PWS_, PRS_, POS_)
+│   │   ├── UIEvents/             on enter / on change / on leave flows (OEN_, OCH_, OLE_) and deep links (DLM_)
+│   │   ├── VAL/                  validation microflows and nanoflows (VAL_)
+│   │   ├── Workflow/             workflow and case management microflows (WFA_, WFS_, WFC_, DCM_)
 │   │   └── Entity_Microflows/
 │   ├── Pages/                    pages and snippets
 │   └── Resources/
@@ -115,13 +121,23 @@ entity in another module. Everything else is a literal folder name.
 │       └── Unit Test Resources/  unit test enumerations
 ├── Flows/                        sub-microflows and sub-nanoflows not tied to one entity
 │   ├── ACT/                      action microflows and nanoflows
-│   └── DS/                       data source microflows and nanoflows
+│   ├── App/                      AfterStartUp, BeforeShutDown, HealthCheck and their sub-microflows (ASU_, BSD_, HCH_)
+│   ├── DS/                       data source microflows and nanoflows
+│   ├── Events/                   scheduled events (SCE_)
+│   ├── Integration/              consumed and published service operations (CWS_, CRS_, PWS_, PRS_, POS_)
+│   ├── UIEvents/                 on enter / on change / on leave flows (OEN_, OCH_, OLE_) and deep links (DLM_)
+│   ├── VAL/                      validation microflows and nanoflows (VAL_)
+│   └── Workflow/                 workflow and case management microflows (WFA_, WFS_, WFC_, DCM_)
 ├── Pages/                        pages and snippets not tied to one entity
 └── Resources/                    enumerations and constants
 ```
 
-* Sub-flows have no prefix and no folder of their own: they sit directly in
-  a `Flows/` folder, next to `ACT/` and `DS/`.
+* The subfolders of `Flows/` are only required when that `Flows/` folder has
+  more than 10 flows, subfolders included. With 10 or fewer, flows may sit
+  directly in `Flows/`. A flow that is in a subfolder must be in the right one.
+* Sub-flows (except `ASU_`, `BSD_` and `HCH_`) have no prefix and no folder
+  of their own: they sit directly in a `Flows/` folder, next to `ACT/` and
+  `DS/`.
 
 * A document that belongs to one entity goes under that entity's folder.
   Only what is shared by several entities goes in the module-level `Flows/`,
@@ -136,7 +152,8 @@ underscore, the other module's name, a space, and the entity's name
 the top, apart from the module's own entities.
 
 * Inside it, use the same folders as an entity folder: `Flows/` with `ACT/`,
-  `DS/`, `UIEvents/`, and `Pages/`, `Resources/`.
+  `App/`, `CAL/`, `DS/`, `Integration/`, `UIEvents/`, `VAL/`, `Workflow/`,
+  and `Pages/`, `Resources/`.
 * Name documents as for an own entity, after the entity alone, without the
   module: `ACT_Account_Deactivate`, `Account_Overview`.
 * Unit tests for it go in `Unit Tests/_<OtherModule> <Entity>/`.
